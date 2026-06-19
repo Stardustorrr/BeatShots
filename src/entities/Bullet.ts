@@ -7,10 +7,12 @@ export class Bullet implements Circle {
   speed = 800;
   damage = 1;
   alive = true;
+  ownerId: string | null;
   private velocity: Vector2;
 
-  constructor(position: Vector2, direction: Vector2) {
+  constructor(position: Vector2, direction: Vector2, ownerId: string | null = null) {
     this.position = { ...position };
+    this.ownerId = ownerId;
     const unit = normalize(direction);
     this.velocity = {
       x: unit.x * this.speed,

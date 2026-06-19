@@ -30,9 +30,11 @@ export class HUD {
     ctx: CanvasRenderingContext2D,
     beatManager: BeatManager,
     hp: number,
+    opponentHp: number | null,
     elapsedSeconds: number,
-    state: "PLAYING" | "GAME OVER" | "YOU WIN",
+    state: "PLAYING" | "ROUND LOST" | "ROUND WON",
     audioActive: boolean,
+    networkText: string,
     nowMs = performance.now()
   ): void {
     const scale = window.devicePixelRatio || 1;
@@ -49,13 +51,15 @@ export class HUD {
     const offsetMs = Math.round(beatManager.getNearestBeatOffsetMs(nowMs));
     const judgement = beatManager.judge(nowMs);
 
-    this.panel(ctx, 16, 16, 286, 206);
+    this.panel(ctx, 16, 16, 286, 262);
     this.line(ctx, `Beat: ${beatManager.getNearestBeatInBar(nowMs)} / 4`, 32, 32, "#f7f3e8");
     this.line(ctx, `${beatKind} ${action}`, 32, 60, actionColor);
     this.line(ctx, `Window: ${judgement} ${offsetMs >= 0 ? "+" : ""}${offsetMs}ms`, 32, 88, this.judgementColor(judgement));
     this.line(ctx, `HP: ${Math.max(0, hp)}`, 32, 116, "#f7f3e8");
-    this.line(ctx, `Time: ${Math.floor(elapsedSeconds)} / 60`, 32, 144, "#f7f3e8");
-    this.line(ctx, `Audio: ${audioActive ? "ON" : "click / WASD to start"}`, 32, 172, audioActive ? "#b6df80" : "#f7c97a");
+    this.line(ctx, `Enemy HP: ${opponentHp === null ? "--" : Math.max(0, opponentHp)}`, 32, 144, "#f7f3e8");
+    this.line(ctx, `Time: ${Math.floor(elapsedSeconds)} / 60`, 32, 172, "#f7f3e8");
+    this.line(ctx, `Audio: ${audioActive ? "ON" : "click / WASD to start"}`, 32, 200, audioActive ? "#b6df80" : "#f7c97a");
+    this.line(ctx, networkText, 32, 228, "#9fd7ff");
 
     this.drawBeatMeter(ctx, beatManager.getBeatProgress(nowMs), viewWidth);
     this.drawBeatStrip(ctx, beatManager, nowMs);
@@ -70,7 +74,7 @@ export class HUD {
     if (state !== "PLAYING") {
       ctx.fillStyle = "rgba(20, 22, 22, 0.72)";
       ctx.fillRect(0, 0, viewWidth, viewHeight);
-      ctx.fillStyle = state === "YOU WIN" ? "#f1d76a" : "#f16161";
+      ctx.fillStyle = state === "ROUND WON" ? "#f1d76a" : "#f16161";
       ctx.font = "900 64px Inter, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";

@@ -25,6 +25,11 @@ export class BeatManager {
     this.usedInputBeatIndices.clear();
   }
 
+  setStartTime(nowMs: number): void {
+    this.startTimeMs = nowMs;
+    this.usedInputBeatIndices.clear();
+  }
+
   getElapsedMs(nowMs = performance.now()): number {
     return Math.max(0, nowMs - this.startTimeMs);
   }

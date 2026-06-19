@@ -1,11 +1,12 @@
 import type { Circle, Vector2 } from "../types";
-import { clamp, normalize } from "../utils/math";
+import { normalize } from "../utils/math";
+import { getDashResult, PLAYER_DASH_DISTANCE, PLAYER_RADIUS } from "../utils/playerMovement";
 
 export class Player implements Circle {
   position: Vector2;
-  radius = 20;
+  radius = PLAYER_RADIUS;
   hp = 5;
-  dashDistance = 120;
+  dashDistance = PLAYER_DASH_DISTANCE;
   private invulnerableMs = 0;
 
   constructor(position: Vector2) {
@@ -27,16 +28,7 @@ export class Player implements Circle {
       return;
     }
 
-    this.position.x = clamp(
-      this.position.x + unit.x * this.dashDistance,
-      this.radius,
-      mapWidth - this.radius
-    );
-    this.position.y = clamp(
-      this.position.y + unit.y * this.dashDistance,
-      this.radius,
-      mapHeight - this.radius
-    );
+    this.position = getDashResult(this.position, unit, mapWidth, mapHeight);
   }
 
   takeDamage(): boolean {
@@ -49,7 +41,7 @@ export class Player implements Circle {
     return true;
   }
 
-  draw(ctx: CanvasRenderingContext2D, aimWorld: Vector2): void {
+  draw(ctx: CanvasRenderingContext2D, aimWorld: Vector2, color = "#69b7a6"): void {
     const aim = normalize({
       x: aimWorld.x - this.position.x,
       y: aimWorld.y - this.position.y
@@ -59,7 +51,7 @@ export class Player implements Circle {
     ctx.translate(this.position.x, this.position.y);
     ctx.rotate(Math.atan2(aim.y, aim.x));
 
-    ctx.fillStyle = this.invulnerableMs > 0 ? "#89bcc5" : "#69b7a6";
+    ctx.fillStyle = this.invulnerableMs > 0 ? "#89bcc5" : color;
     ctx.strokeStyle = "#e7f7eb";
     ctx.lineWidth = 2;
     ctx.beginPath();
